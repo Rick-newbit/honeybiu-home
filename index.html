@@ -947,6 +947,95 @@
         width: 100%;
       }
     }
+      /* 乌萨奇生活空间 */
+    .nav-links a.usagi-tab,
+    .mobile-menu a.usagi-tab {
+      color: var(--cyan-deep);
+      background: var(--cyan-soft);
+    }
+    .nav-links a.usagi-tab:hover,
+    .nav-links a.usagi-tab.active {
+      color: #fff;
+      background: var(--cyan);
+    }
+    body.usagi-open main,
+    body.usagi-open footer,
+    body.usagi-open .grid-backdrop,
+    body.usagi-open #backTopBtn {
+      display: none !important;
+    }
+    body.usagi-open { overflow: hidden; }
+    .usagi-view[hidden] { display: none; }
+    .usagi-view {
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 69px);
+      padding: 0;
+      background: var(--bg);
+    }
+    .usagi-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+    .usagi-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .usagi-back:hover { color: var(--ink); background: rgba(31, 29, 26, 0.055); }
+    .usagi-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .usagi-full { padding: 9px 16px; font-size: 0.88rem; }
+    .usagi-frame-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #17100b;
+    }
+    .usagi-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .usagi-loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #fff7ea;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+    }
+    @media (max-width: 720px) {
+      .usagi-view { padding: 0; }
+      .usagi-bar { padding: 8px 12px; gap: 8px; }
+      .usagi-title { display: none; }
+      .usagi-back { padding: 8px 6px; }
+      .usagi-full { padding: 8px 14px; }
+    }
   </style>
 </head>
 <body id="top">
@@ -965,6 +1054,7 @@
         <a href="#showcase">Showcase</a>
         <a href="#notes">Notes</a>
         <a href="#connect">Connect</a>
+        <a href="#usagi" class="usagi-tab" data-usagi-tab>乌萨奇生活空间</a>
       </nav>
 
       <div class="nav-actions">
@@ -993,8 +1083,28 @@
       <a href="#showcase">Visual Showcase</a>
       <a href="#notes">Working Notes</a>
       <a href="#connect">Connect</a>
+      <a href="#usagi" class="usagi-tab" data-usagi-tab>乌萨奇生活空间</a>
     </nav>
   </header>
+
+  <!-- 乌萨奇生活空间 (iframe view, isolated CSS/JS) -->
+  <section class="usagi-view" id="usagiView" aria-label="乌萨奇生活空间" hidden>
+    <div class="usagi-bar">
+      <a href="#top" class="usagi-back" data-usagi-home>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        返回首页
+      </a>
+      <span class="usagi-title"><span class="brand-dot" aria-hidden="true"></span>乌萨奇生活空间</span>
+      <a href="usagi-life.html" class="btn btn-cyan usagi-full" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        独立全屏打开
+      </a>
+    </div>
+    <div class="usagi-frame-wrap">
+      <div class="usagi-loading" id="usagiLoading">加载中…</div>
+      <iframe id="usagiFrame" title="乌萨奇生活空间" allow="fullscreen; autoplay" allowfullscreen></iframe>
+    </div>
+  </section>
 
   <main>
     <!-- Hero -->
@@ -1463,6 +1573,34 @@
       } else {
         document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
       }
+    })();
+  </script>
+  <script>
+    (function () {
+      var view = document.getElementById('usagiView');
+      var frame = document.getElementById('usagiFrame');
+      var loading = document.getElementById('usagiLoading');
+      var tabs = document.querySelectorAll('[data-usagi-tab]');
+      if (!view || !frame) return;
+      frame.addEventListener('load', function () { if (loading) loading.style.display = 'none'; });
+      function open() {
+        if (!frame.getAttribute('src')) frame.setAttribute('src', 'usagi-life.html');
+        view.hidden = false;
+        document.body.classList.add('usagi-open');
+        tabs.forEach(function (a) { a.classList.add('active'); });
+        window.scrollTo(0, 0);
+      }
+      function close() {
+        if (view.hidden) return;
+        view.hidden = true;
+        document.body.classList.remove('usagi-open');
+        tabs.forEach(function (a) { a.classList.remove('active'); });
+        var target = location.hash && location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+        if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+      }
+      function route() { if (location.hash === '#usagi') open(); else close(); }
+      window.addEventListener('hashchange', route);
+      route();
     })();
   </script>
 </body>
